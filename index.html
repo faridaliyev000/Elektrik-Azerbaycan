@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azərbaycanın elektriki: qaz asılılığı və yaşıl keçid</title>
+<meta name="description" content="Azərbaycanın elektrik enerjisinin qazdan asılılığı, karbon izi və açıq datanın boşluqları: interaktiv analiz.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --color-fg: #17201c; --color-fg-muted: #55625c; --color-bg: #f6f7f5; --color-panel: #ffffff;
+  --color-border-line: #dde2de; --color-ok: #1f7a4d; --color-warn: #b45309; --color-bad: #b42318;
+  --font-anthropic-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-anthropic-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --cds-font-size-caption: 13px; --cds-font-size-body: 16px; --cds-font-size-heading: 20px; --cds-font-size-title: 34px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 6px; --cds-gap-sm: 10px; --cds-gap-md: 16px; --cds-gap-lg: 22px; --cds-gap-xl: 36px;
+  --cds-pad-lg: 22px; --cds-radius: 8px;
+  --cds-chart-grid: #e7ebe8; --cds-chart-axis: #b9c2bc; --cds-chart-reference: #7d8a83; --cds-chart-muted: #b7c0bb;
+  --cds-text-secondary: #55625c; --cds-surface-popover: #ffffff; --cds-border: #d3d9d5; --cds-shadow-popover: 0 6px 20px rgba(20, 30, 25, .12);
+  --s1: #0b6e4f; --s2: #c2410c; --s3: #2563eb; --s4: #7c3aed; --s5: #b8860b; --s6: #be185d; --s7: #0e7490; --s8: #4b5563;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-fg: #e8ece9; --color-fg-muted: #a3aea8; --color-bg: #111614; --color-panel: #18201c;
+    --color-border-line: #2b3631; --color-ok: #4ade80; --color-warn: #fbbf24; --color-bad: #f87171;
+    --cds-chart-grid: #26302b; --cds-chart-axis: #3d4a43; --cds-chart-reference: #8a978f; --cds-chart-muted: #56635c;
+    --cds-text-secondary: #a3aea8; --cds-surface-popover: #1e2823; --cds-border: #34413a; --cds-shadow-popover: 0 6px 20px rgba(0, 0, 0, .5);
+    --s1: #34d399; --s2: #fb923c; --s3: #60a5fa; --s4: #a78bfa; --s5: #facc15; --s6: #f472b6; --s7: #22d3ee; --s8: #9ca3af;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); line-height: 1.55; }
+.ae-page { max-width: 1040px; margin: 0 auto; padding: 40px 20px 64px; }
+.ae { margin: 0 auto; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 7px 10px; max-width: 100%; }
+.ae-src { margin: 0; padding-left: 1.4em; font-size: var(--cds-font-size-caption); }
+.ae-src li { margin-bottom: 6px; max-width: 80ch; word-break: break-word; }
+.ae-src a { color: inherit; }
+.ae-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+code { font-size: .92em; }
+@media (max-width: 520px) { :root { --cds-font-size-title: 27px; --cds-font-size-heading: 18px; --cds-pad-lg: 16px; } .ae-page { padding-top: 24px; } }
+@media print { .ae-controls, .ae-sim, .ae-tip { display: none !important; } .ae-card { break-inside: avoid; } }
+
+
+.ae { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cds-gap-xl); max-width: 1000px; }
+.ae > *, .ae-findings > * { min-width: 0; }
+.ae p { max-width: 72ch; }
+.ae-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.15; margin: 0; }
+.ae-lede { font-size: var(--cds-font-size-heading); line-height: 1.4; margin: var(--cds-gap-md) 0 0; }
+.ae-q { color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 0; }
+.ae-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.ae-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.ae-sub { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
+.ae-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.ae-num { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.ae-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-lg); align-items: center; margin-bottom: var(--cds-gap-md); }
+.ae-olkeler { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); }
+.ae-olke { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--cds-font-size-caption); }
+.ae-sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; background: var(--cds-chart-muted); }
+.ae-chart { position: relative; min-height: 340px; }
+.ae-chart-sm { position: relative; min-height: 220px; }
+.ae-chart svg, .ae-chart-sm svg { display: block; width: 100%; height: auto; }
+.ae-chart text, .ae-chart-sm text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.ae-chart .ae-endlabel { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.ae-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); min-width: 160px; z-index: 2; }
+.ae-tip-h { font-weight: var(--cds-font-weight-medium); margin-bottom: 4px; }
+.ae-tip-r { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.ae-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; }
+.ae-findings { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.ae-finding p { margin: 0 0 var(--cds-gap-sm); }
+.ae-cause { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-sm); }
+.ae-cause a, .ae-gaps a { color: inherit; }
+.ae-legend { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); margin-bottom: var(--cds-gap-sm); }
+.ae-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ae-key { width: 12px; height: 12px; border-radius: 3px; display: inline-block; background: var(--cds-chart-muted); }
+.ae-table-wrap { overflow-x: auto; margin-top: var(--cds-gap-md); }
+.ae-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.ae-table th, .ae-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.ae-table th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+.ae-table td.r, .ae-table th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.ae-stats { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: var(--cds-gap-md); }
+.ae-stat-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.ae-stat-l { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ae-sim { display: grid; gap: var(--cds-gap-sm); margin: var(--cds-gap-md) 0; }
+.ae-range { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(120px, 2fr) 90px; gap: var(--cds-gap-sm); align-items: center; }
+.ae-range output { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ae-range input { width: 100%; }
+.ae-btns { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); }
+.ae-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+.ae-btn:focus-visible, .ae-olke input:focus-visible, .ae-range input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.ae-result { font-size: var(--cds-font-size-body); }
+.ae-ok { color: var(--color-ok); font-weight: var(--cds-font-weight-medium); }
+.ae-no { color: var(--color-warn); font-weight: var(--cds-font-weight-medium); }
+.ae-gaps li { margin-bottom: var(--cds-gap-sm); max-width: 72ch; }
+@media (max-width: 520px) { .ae-range { grid-template-columns: 1fr 96px; } .ae-range label { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main class="ae-page">
+<div class="ae">
+
+<header id="bashliq">
+  <h1 class="ae-title">Azərbaycanın elektriki: qaz asılılığı və yaşıl keçid</h1>
+  <p class="ae-lede">2024-də Azərbaycanda istehsal olunan elektrikin <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="qaz_payi" data-where="olke=Azərbaycan&amp;il=2024" data-fmt="pct">—</b>-i qazdan gəlib. Dünyada bu pay <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="qaz_payi" data-where="olke=Dünya&amp;il=2024" data-fmt="pct">—</b> idi.</p>
+  <p class="ae-q">Sual: Azərbaycanın elektrik enerjisi qazdan nə qədər asılıdır, bu asılılıq 2000–2026 arasında necə dəyişib, region və qaz ixrac edən ölkələrlə müqayisədə harada dayanırıq və beynəlxalq açıq data bu keçidi düzgün göstərirmi?</p>
+</header>
+
+<section id="muqayise" class="ae-card">
+  <h2 class="ae-h2">Ölkələri müqayisə et, 2000–2025</h2>
+  <p class="ae-sub">Göstəricini və ölkələri seç. Qrafikin üzərinə gətirəndə ilin dəyərləri görünür.</p>
+  <div class="ae-controls">
+    <select class="dash-select" id="ae-metrik" aria-label="Göstərici">
+      <option value="qaz_payi" selected>Qazın elektrik istehsalında payı, %</option>
+      <option value="neft_payi">Neftin (mazutun) payı, %</option>
+      <option value="berpa_payi">Bərpa olunan mənbələrin payı (su daxil), %</option>
+      <option value="gunes_kulek_payi">Günəş və küləyin payı, %</option>
+      <option value="karbon_intensivliyi">Karbon intensivliyi, q CO₂e/kWh</option>
+    </select>
+    <div class="ae-olkeler" role="group" aria-label="Ölkələr">
+      <label class="ae-olke"><input type="checkbox" value="Azərbaycan" checked><span class="ae-sw"></span>Azərbaycan</label>
+      <label class="ae-olke"><input type="checkbox" value="Gürcüstan" checked><span class="ae-sw"></span>Gürcüstan</label>
+      <label class="ae-olke"><input type="checkbox" value="Türkiyə" checked><span class="ae-sw"></span>Türkiyə</label>
+      <label class="ae-olke"><input type="checkbox" value="Qazaxıstan"><span class="ae-sw"></span>Qazaxıstan</label>
+      <label class="ae-olke"><input type="checkbox" value="Özbəkistan" checked><span class="ae-sw"></span>Özbəkistan</label>
+      <label class="ae-olke"><input type="checkbox" value="İran"><span class="ae-sw"></span>İran</label>
+      <label class="ae-olke"><input type="checkbox" value="BƏƏ" checked><span class="ae-sw"></span>BƏƏ</label>
+      <label class="ae-olke"><input type="checkbox" value="Dünya" checked><span class="ae-sw"></span>Dünya</label>
+    </div>
+  </div>
+  <div class="ae-chart" id="xett-qrafik" data-draw="xett" data-source="owid"></div>
+  <p class="ae-note ae-def" data-metric="qaz_payi">Ölkədə bir ildə istehsal olunan bütün elektrikin neçə faizi qazla işləyən stansiyalardan gəlir.</p>
+  <p class="ae-note ae-def" data-metric="neft_payi" hidden>Elektrikin neçə faizi neft məhsullarından (Azərbaycanda əsasən mazutdan) istehsal olunur.</p>
+  <p class="ae-note ae-def" data-metric="berpa_payi" hidden>Su, günəş, külək və bioenerjidən gələn elektrikin payı.</p>
+  <p class="ae-note ae-def" data-metric="gunes_kulek_payi" hidden>Yalnız günəş və külək stansiyalarının payı. Azərbaycan üçün 2024–2025 rəqəmləri reallıqdan azdır: aşağıda “Açıq data rəsmi rəqəmlərlə üst-üstə düşmür” bölməsinə bax.</p>
+  <p class="ae-note ae-def" data-metric="karbon_intensivliyi" hidden>1 kWh elektrik istehsal edərkən atmosferə buraxılan istixana qazları, CO₂ ekvivalenti ilə qramla. Az olanda elektrik “təmizdir”.</p>
+</section>
+
+<section id="tapintilar">
+  <h2 class="ae-h2">Üç tapıntı</h2>
+  <div class="ae-findings">
+    <article class="ae-card ae-finding" id="tapinti-1">
+      <h3 class="ae-h3">Qaz azalmayıb, neftin yerini tutub</h3>
+      <p>2005-də elektrikin <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="qaz_payi" data-where="olke=Azərbaycan&amp;il=2005" data-fmt="pct">—</b>-i qazdan, <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="neft_payi" data-where="olke=Azərbaycan&amp;il=2005" data-fmt="pct">—</b>-i neftdən gəlirdi. 2024-də qazın payı <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="qaz_payi" data-where="olke=Azərbaycan&amp;il=2024" data-fmt="pct">—</b>, neftin payı <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="neft_payi" data-where="olke=Azərbaycan&amp;il=2024" data-fmt="pct">—</b> olub. Türkiyədə qazın payı <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="qaz_payi" data-where="olke=Türkiyə&amp;il=2024" data-fmt="pct">—</b>, dünyada <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="qaz_payi" data-where="olke=Dünya&amp;il=2024" data-fmt="pct">—</b>.</p>
+      <p class="ae-cause">Mümkün səbəb: 2002-ci il prezident fərmanı bütün istilik stansiyalarını qaza keçirməyi hədəf qoydu (<a href="https://www.iea.org/reports/azerbaijan-energy-profile/energy-security" target="_blank" rel="noopener">IEA</a>). 2007-dən Şahdəniz qazı daxili bazara gəldi və mazutdan imtina sürətləndi (<a href="https://en.trend.az/business/energy/1215133.html" target="_blank" rel="noopener">Trend, 2008</a>). Ucuz yerli qaz neftin yerini tutdu, bərpa olunan enerjiyə isə iqtisadi təzyiq yaranmadı.</p>
+    </article>
+    <article class="ae-card ae-finding" id="tapinti-2">
+      <h3 class="ae-h3">Elektrikin karbon izi dünya ortalamasından yüksəkdir</h3>
+      <p>2024-də Azərbaycanda 1 kWh elektrik <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="karbon_intensivliyi" data-where="olke=Azərbaycan&amp;il=2024" data-fmt="int">—</b> q CO₂e ilə istehsal olunub. Bu, dünya ortalamasından (<b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="karbon_intensivliyi" data-where="olke=Dünya&amp;il=2024" data-fmt="int">—</b> q) <b class="ae-num dash-skeleton" data-draw="val" data-source="hesab" data-field="deyer" data-where="acar=karbon_dunyadan_cox_pct" data-fmt="pct0">—</b> çox, Gürcüstandan (<b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="karbon_intensivliyi" data-where="olke=Gürcüstan&amp;il=2024" data-fmt="int">—</b> q) <b class="ae-num dash-skeleton" data-draw="val" data-source="hesab" data-field="deyer" data-where="acar=karbon_gurcustandan_qat" data-fmt="num1">—</b> dəfə çoxdur. 2015–2024 arasında göstərici Azərbaycanda cəmi <b class="ae-num dash-skeleton" data-draw="val" data-source="hesab" data-field="deyer" data-where="acar=karbon_azalma_az" data-fmt="pct">—</b> azalıb; BƏƏ-də <b class="ae-num dash-skeleton" data-draw="val" data-source="hesab" data-field="deyer" data-where="acar=karbon_azalma_bae" data-fmt="pct">—</b>, dünyada <b class="ae-num dash-skeleton" data-draw="val" data-source="hesab" data-field="deyer" data-where="acar=karbon_azalma_dunya" data-fmt="pct">—</b>.</p>
+      <p class="ae-cause">Mümkün səbəb: qaz kömürdən təmizdir, amma elektrikin demək olar hamısı yanacaqdan gəlir. 2024-dəki azalma su elektrik stansiyalarının payının <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="su_payi" data-where="olke=Azərbaycan&amp;il=2023" data-fmt="pct">—</b>-dən <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="su_payi" data-where="olke=Azərbaycan&amp;il=2024" data-fmt="pct">—</b>-ə qalxması ilə üst-üstə düşür; ehtimal ki, bunun bir hissəsi azad edilmiş ərazilərdə işə salınan kiçik SES-lərdir (hazırda <b class="ae-num dash-skeleton" data-draw="val" data-source="faktlar" data-field="deyer" data-where="acar=azad_eraziler_hes" data-fmt="int">—</b> MW). BƏƏ isə eyni dövrdə nüvə (<b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="nuve_payi" data-where="olke=BƏƏ&amp;il=2024" data-fmt="pct">—</b>) və günəş-külək (<b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="gunes_kulek_payi" data-where="olke=BƏƏ&amp;il=2024" data-fmt="pct">—</b>) əlavə edib.</p>
+    </article>
+    <article class="ae-card ae-finding" id="tapinti-3">
+      <h3 class="ae-h3">Beynəlxalq açıq data Azərbaycanın günəşini görmür</h3>
+      <p>OWID/Ember 2024 üçün günəş və külək istehsalını <b class="ae-num dash-skeleton" data-draw="val" data-source="bosluq" data-field="owid_gwh" data-where="il=2024&amp;menbe_novu=Günəş + külək" data-fmt="int">—</b> GWh göstərir, Energetika Nazirliyinin rəqəmi <b class="ae-num dash-skeleton" data-draw="val" data-source="bosluq" data-field="resmi_gwh" data-where="il=2024&amp;menbe_novu=Günəş + külək" data-fmt="num1">—</b> GWh-dır, yəni <b class="ae-num dash-skeleton" data-draw="val" data-source="hesab" data-field="deyer" data-where="acar=bosluq_2024_qat" data-fmt="num1">—</b> dəfə çox. 2025 üçün OWID-də günəş <b class="ae-num dash-skeleton" data-draw="val" data-source="bosluq" data-field="owid_gwh" data-where="il=2025&amp;menbe_novu=Günəş" data-fmt="int">—</b> GWh, rəsmi rəqəm <b class="ae-num dash-skeleton" data-draw="val" data-source="bosluq" data-field="resmi_gwh" data-where="il=2025&amp;menbe_novu=Günəş" data-fmt="num1">—</b> GWh. Rəsmi rəqəmlə belə 2025-də günəş və küləyin payı <b class="ae-num dash-skeleton" data-draw="val" data-source="hesab" data-field="deyer" data-where="acar=gunes_kulek_resmi_2025_pct" data-fmt="pct">—</b> idi, dünyada <b class="ae-num dash-skeleton" data-draw="val" data-source="owid" data-field="gunes_kulek_payi" data-where="olke=Dünya&amp;il=2025" data-fmt="pct">—</b>.</p>
+      <p class="ae-cause">Mümkün səbəb: təkcə Qaradağ GES-i 2024-də <b class="ae-num dash-skeleton" data-draw="val" data-source="faktlar" data-field="deyer" data-where="acar=qaradag_2024" data-fmt="num1">—</b> mln kWh istehsal edib, bu stansiya isə müstəqil istehsalçıya (Masdar) məxsusdur. OWID rəqəmi Azərenerjinin öz günəş stansiyalarının istehsalına (<b class="ae-num dash-skeleton" data-draw="val" data-source="faktlar" data-field="deyer" data-where="acar=azerenerji_gunes_2025" data-fmt="num1">—</b> mln kWh, 2025) yaxındır. Ehtimal: beynəlxalq hesabatlara dövlət operatorunun datası düşür, müstəqil istehsalçılarınkı düşmür.</p>
+    </article>
+  </div>
+</section>
+
+<section id="bosluq" class="ae-card">
+  <h2 class="ae-h2">Açıq data rəsmi rəqəmlərlə üst-üstə düşmür</h2>
+  <p class="ae-sub">Rəsmi rəqəmlərə görə bərpa olunan mənbələrin (su, külək, günəş, tullantı yandırma) elektrik istehsalında payı 2025-də <b class="ae-num dash-skeleton" data-draw="val" data-source="resmi" data-field="berpa_payi" data-row="0" data-fmt="pct">—</b> idi, 2026-nın ilk 9 ayında <b class="ae-num dash-skeleton" data-draw="val" data-source="resmi" data-field="berpa_payi" data-row="1" data-fmt="pct">—</b> oldu. Artımın böyük hissəsi küləkdən gəlir: 9 ayda külək <b class="ae-num dash-skeleton" data-draw="val" data-source="resmi" data-field="kulek_gwh" data-row="1" data-fmt="num1">—</b> GWh verib, 2025-in bütün ilində isə <b class="ae-num dash-skeleton" data-draw="val" data-source="resmi" data-field="kulek_gwh" data-row="0" data-fmt="num1">—</b> GWh.</p>
+  <div class="ae-legend" aria-hidden="true"><span><i class="ae-key"></i>OWID / Ember</span><span><i class="ae-key ae-key-resmi"></i>Energetika Nazirliyi</span></div>
+  <div class="ae-chart-sm" id="bosluq-qrafik" data-draw="bosluq_bar" data-source="bosluq"></div>
+  <div class="ae-table-wrap">
+    <table class="ae-table" id="bosluq-cedvel" data-source="bosluq" data-row-key="il,menbe_novu">
+      <thead><tr><th data-field="il">İl</th><th data-field="menbe_novu">Mənbə</th><th class="r" data-field="owid_gwh">OWID, GWh</th><th class="r" data-field="resmi_gwh">Rəsmi, GWh</th><th class="r" data-source="bosluq_ferq" data-field="ferq_gwh">Fərq, GWh</th></tr></thead>
+      <tbody data-draw="bosluq_cedvel"></tbody>
+    </table>
+  </div>
+  <p class="ae-note">Su üzrə fərq əks istiqamətdədir: OWID rəsmi rəqəmdən çox göstərir. Yəni problem yalnız “az göstərmək” deyil, mənbələrin fərqli metodologiyasıdır.</p>
+</section>
+
+<section id="hedef" class="ae-card">
+  <h2 class="ae-h2">2030 hədəfi: ssenari qur</h2>
+  <p class="ae-sub">Hədəf: 2030-a qədər quraşdırılmış gücün <b class="ae-num dash-skeleton" data-draw="val" data-source="faktlar" data-field="deyer" data-where="acar=hedef_2030" data-fmt="pct0">—</b>-i bərpa olunan mənbələrdən olsun. 2023-cü ilin noyabrından 2025-in oktyabrına istilik gücü <b class="ae-num dash-skeleton" data-draw="val" data-source="guc_baza" data-field="deyer" data-where="acar=istilik_artim_mw" data-fmt="int">—</b> MW, bərpa olunan güc isə cəmi <b class="ae-num dash-skeleton" data-draw="val" data-source="guc_baza" data-field="deyer" data-where="acar=berpa_artim_mw" data-fmt="int">—</b> MW artdı, ona görə pay <b class="ae-num dash-skeleton" data-draw="val" data-source="guc" data-field="berpa_payi" data-where="tarix=2023-11" data-fmt="pct">—</b>-dən <b class="ae-num dash-skeleton" data-draw="val" data-source="guc" data-field="berpa_payi" data-where="tarix=2025-10" data-fmt="pct">—</b>-ə düşdü. 2026-nın oktyabrında pay <b class="ae-num dash-skeleton" data-draw="val" data-source="guc" data-field="berpa_payi" data-where="tarix=2026-10" data-fmt="pct">—</b>-dir. 2027-nin sonuna qədər təxminən <b class="ae-num dash-skeleton" data-draw="val" data-source="faktlar" data-field="deyer" data-where="acar=plan_2027" data-fmt="int">—</b> MW yeni layihə planlaşdırılır.</p>
+  <div class="ae-sim">
+    <div class="ae-range"><label for="ae-r">Yeni bərpa olunan güc</label><input type="range" id="ae-r" min="0" max="5000" step="50" value="0"><output id="ae-r-out" for="ae-r">0 MW</output></div>
+    <div class="ae-range"><label for="ae-t">Yeni istilik (qaz) gücü</label><input type="range" id="ae-t" min="0" max="3000" step="10" value="0"><output id="ae-t-out" for="ae-t">0 MW</output></div>
+    <div class="ae-btns">
+      <button type="button" class="ae-btn" data-preset="plan">Elan olunmuş planı yüklə</button>
+      <button type="button" class="ae-btn" data-preset="plan-istilik">Plan + 2023–2025 tempində istilik artımı</button>
+      <button type="button" class="ae-btn" data-preset="sifir">Sıfırla</button>
+    </div>
+  </div>
+  <p class="ae-result" id="ssenari-netice">Bu ssenaridə bərpa olunan gücün payı <b class="ae-num" data-draw="sim_pay">—</b> olur. <span class="ae-ok" data-sim="ok" hidden>Hədəfə çatır.</span><span class="ae-no" data-sim="no" hidden>Hədəfə çatmaq üçün daha</span> <b class="ae-num ae-no" data-draw="sim_lazim"></b> <span class="ae-no" data-sim="no" hidden>MW bərpa olunan güc lazımdır.</span><span data-draw="sim_status"></span></p>
+  <div class="ae-chart-sm" id="hedef-qrafik" data-draw="hedef_qrafik" data-source="guc faktlar"></div>
+  <p class="ae-note">Ssenari 2026-nın oktyabrındakı vəziyyətdən başlayır. Sadələşdirmə: köhnə stansiyaların bağlanması nəzərə alınmır.</p>
+</section>
+
+<section id="data-gostermir" class="ae-card ae-gaps">
+  <h2 class="ae-h2">Data nəyi göstərmir</h2>
+  <ul>
+    <li><b>Rəsmi illik zaman sırası.</b> Nazirlik rəqəmləri press-relizlərlə çıxır; 2000–2026 üçün mənbələr üzrə bölünmüş, maşınla oxunan sıra tapmadıq. Harada ola bilər: Dövlət Statistika Komitəsinin enerji balansı (stat.gov.az), Azərenerjinin illik hesabatları.</li>
+    <li><b>Quraşdırılmış güc üzrə ardıcıl sıra.</b> Güc rəqəmləri ayrı-ayrı bəyanatlardan götürülüb, hesablama qaydası tarixdən tarixə fərqlənə bilər. Harada ola bilər: IRENA statistikası (IRENASTAT), Energetika Nazirliyi.</li>
+    <li><b>Şəbəkəyə verilə bilməyən günəş və külək enerjisi.</b> Masdar Qaradağda şəbəkəyə ötürmə limiti olduğunu deyib (<a href="https://www.trend.az/business/green-economy/4194175.html" target="_blank" rel="noopener">Trend, 2026</a>), amma itən enerjinin həcmi açıqlanmayıb. Harada ola bilər: Azərenerjinin dispetçer datası.</li>
+    <li><b>Qənaət olunan qazın taleyi.</b> Rəsmi bəyanatlar qaz qənaətindən danışır, amma elektrik sektorunda azalan qaz istehlakını ixracla birbaşa əlaqələndirən data yoxdur. Harada ola bilər: enerji balansı, SOCAR hesabatları.</li>
+    <li><b>Stansiyaların səmərəliliyi.</b> Karbon izinin niyə yüksək olduğunu tam izah etmək üçün hər stansiyanın 1 kWh-a sərf etdiyi yanacaq lazımdır. Harada ola bilər: Azərenerjinin stansiya hesabatları.</li>
+  </ul>
+</section>
+
+<section id="menbeler" class="ae-card">
+  <h2 class="ae-h2">Mənbələr</h2>
+  <p class="ae-sub">Səhifədəki hər rəqəm aşağıdakı mənbələrdən götürülüb və ya onlardan hesablanıb. Hesablama qaydaları <code>app.js</code> faylındadır, datanı hazırlayan skript <code>pipeline.py</code>-dir.</p>
+  <ol class="ae-src" data-draw="menbeler"></ol>
+</section>
+
+<footer class="ae-foot">
+  <p>Kollokvium layihəsi, “Rəqəmsal transformasiya və dayanıqlı inkişaf” fənni, payız 2026. Data yaradılıb: <span data-draw="tarix">—</span>.</p>
+</footer>
+
+</div>
+</main>
+<noscript><p style="text-align:center">Qrafiklər üçün JavaScript lazımdır.</p></noscript>
+<script src="vendor/d3.v7.9.0.min.js"></script>
+<script src="data/data.js"></script>
+<script src="runtime.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
