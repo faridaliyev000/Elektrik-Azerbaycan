@@ -8,7 +8,7 @@ Mənbələr:
      https://github.com/owid/energy-data
   2) Azərbaycan Energetika Nazirliyinin operativ məlumatları (press-relizlər, URL-lər CSV-də)
 """
-import io, sys, json, urllib.request
+import io, re, sys, json, urllib.request
 import pandas as pd
 
 OWID_URL = "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv"
@@ -105,6 +105,72 @@ FACTS = [
 def build_facts():
     return pd.DataFrame(FACTS, columns=["acar","deyer","vahid","izah","menbe"])
 
+
+GPPD_URL = "https://raw.githubusercontent.com/wri/global-power-plant-database/master/output_database/global_power_plant_database.csv"
+GPPD_AD = {  # GPPD adı -> (azərbaycanca ad, növ)
+    "Azerbaijan TPP": ("Azərbaycan İES", "istilik"), "Janub": ("Cənub ES", "istilik"), "Shimal": ("Şimal ES", "istilik"),
+    "Sumqayit": ("Sumqayıt ES", "istilik"), "Sangachal ES": ("Səngəçal ES", "istilik"), "Baku ES": ("Bakı ES", "istilik"),
+    "Baku TEC": ("Bakı İEM", "istilik"), "Astara ES": ("Astara ES", "istilik"), "Khachmaz ES": ("Xaçmaz ES", "istilik"),
+    "Mingechevir": ("Mingəçevir SES", "su"), "Shamkir": ("Şəmkir SES", "su"), "Yenikend": ("Yenikənd SES", "su"),
+    "Varvara": ("Varvara SES", "su"), "Gusar": ("Qusar SES", "su"),
+}
+GPPD_SRC = "https://github.com/wri/global-power-plant-database"
+# GPPD-də olmayan və ya yenilənmiş stansiyalar (koordinatlar təxminidir: rayon/qəsəbə səviyyəsində)
+YENI = [
+    # ad, növ, MW, status, il, lat, lon, mənbə, qeyd
+    ("8 Noyabr ES", "istilik", 1880, "isleyir", 2025, 40.772, 47.006, "https://interfax.com/newsroom/top-stories/112241/", "Azərbaycan İES-in ərazisində; xəritədə azca sürüşdürülüb"),
+    ("Qaradağ GES", "gunes", 230, "isleyir", 2023, 40.00, 49.33, "https://report.az/en/energy/cis-s-largest-solar-power-plant-in-azerbaijan-close-to-record-output", "Ələtdən 9 km şimal-qərbdə"),
+    ("Xızı–Abşeron KES", "kulek", 240, "isleyir", 2026, 40.72, 49.40, "https://acwapower.com/en/what-we-do/projects/azerbaijan-wind-ipp/", "37 turbin, Xızı və Abşeron rayonları"),
+    ("Qobustan GES", "gunes", 100, "isleyir", 2026, 40.53, 48.93, "https://www.trend.az/azerbaijan/4237014.html", "Qobustan rayonu"),
+    ("Azad edilmiş ərazilərdə SES-lər", "su", 307, "isleyir", None, 39.85, 46.45, "https://minenergy.gov.az/en/alternativ-ve-berpa-olunan-enerji/azerbaycanda-berpa-olunan-enerji-menbelerinden-istifade", "38 kiçik SES-in cəmi, bölgənin mərkəzində göstərilib"),
+    ("Balaxanı tullantı yandırma zavodu", "tullanti", 37, "isleyir", None, 40.465, 49.925, "https://minenergy.gov.az/en/alternativ-ve-berpa-olunan-enerji/azerbaycanda-berpa-olunan-enerji-menbelerinden-istifade", "Bərk məişət tullantıları"),
+    ("Biləsuvar GES", "gunes", 445, "tikilir", 2026, 39.46, 48.55, "https://www.trend.az/azerbaijan/4237014.html", "Plan: 2026-nın sonu"),
+    ("Neftçala GES", "gunes", 315, "tikilir", 2027, 39.42, 49.25, "https://www.trend.az/azerbaijan/4237014.html", "Bankə qəsəbəsi; plan: 2027"),
+    ("Şəfəq GES", "gunes", 240, "tikilir", 2027, 39.39, 47.03, "https://minenergy.gov.az/en/alternativ-ve-berpa-olunan-enerji/azerbaycanda-berpa-olunan-enerji-menbelerinden-istifade", "Cəbrayıl rayonu, bp ilə; plan: 2027"),
+    ("Şəms və Üfüq GES-ləri", "gunes", 50, "tikilir", 2027, 39.44, 46.92, "https://www.trend.az/azerbaijan/4237014.html", "Cəbrayıl rayonu; plan: 2027"),
+    ("Abşeron–Qaradağ KES", "kulek", 240, "tikilir", None, 40.22, 49.55, "https://interfax.com/newsroom/top-stories/116384/", "Masdar layihəsi; yer təxminidir"),
+]
+# GPPD-dəki köhnəlmiş rəqəmlərin yenilənməsi
+DUZELIS = {"Azərbaycan İES": (1800, 1981, "https://interfax.com/newsroom/top-stories/112241/",
+                              "GPPD 2400 MW göstərir; 7-ci və 8-ci bloklar 2025-də 8 Noyabr ES-ə birləşdirilib")}
+
+def build_plants():
+    raw = urllib.request.urlopen(GPPD_URL, timeout=120).read()
+    g = pd.read_csv(io.BytesIO(raw), low_memory=False)
+    g = g[g.country == "AZE"]
+    rows, baki = [], []
+    for _, r in g.iterrows():
+        ad, nov = GPPD_AD[r["name"]]
+        mw, il, menbe, qeyd = float(r.capacity_mw), (int(r.commissioning_year) if pd.notna(r.commissioning_year) else None), GPPD_SRC, ""
+        if ad in DUZELIS:
+            mw, il, menbe, qeyd = DUZELIS[ad]
+        row = dict(ad=ad, novu=nov, mw=mw, status="isleyir", il=il, lat=round(float(r.latitude), 4),
+                   lon=round(float(r.longitude), 4), koordinat="dəqiq (GPPD)", menbe=menbe, qeyd=qeyd)
+        (baki if ad in ("Bakı ES", "Bakı İEM") else rows).append(row)
+    if baki:  # eyni koordinatda olan iki stansiya bir nöqtədə
+        b0 = baki[0]
+        rows.append(dict(b0, ad="Bakı ES və Bakı İEM", mw=sum(b["mw"] for b in baki), il=None,
+                         qeyd="Eyni ərazidə iki stansiya: " + ", ".join(f'{b["ad"]} {b["mw"]:.0f} MW' for b in baki)))
+    for ad, nov, mw, st, il, lat, lon, menbe, qeyd in YENI:
+        rows.append(dict(ad=ad, novu=nov, mw=float(mw), status=st, il=il, lat=lat, lon=lon,
+                         koordinat="təxmini", menbe=menbe, qeyd=qeyd))
+    return pd.DataFrame(rows).sort_values("mw", ascending=False).reset_index(drop=True)
+
+def build_mix(df):
+    az = df[(df.country == "Azerbaijan") & df.year.between(*YEARS)]
+    m = pd.DataFrame({"il": az.year.astype(int), "neft": az.oil_electricity, "qaz": az.gas_electricity,
+                      "su": az.hydro_electricity, "kulek": az.wind_electricity, "gunes": az.solar_electricity,
+                      "diger": az.other_renewable_electricity.fillna(0) + az.biofuel_electricity.fillna(0)})
+    return m.fillna(0).round(3).reset_index(drop=True)
+
+def build_region(df, iso_list):
+    d = df[df.iso_code.isin(iso_list) & df.year.between(*YEARS)]
+    r = pd.DataFrame({"iso3": d.iso_code, "il": d.year.astype(int), "qaz": d.gas_share_elec,
+                      "berpa": d.renewables_share_elec, "gk": d.solar_share_elec.fillna(0) + d.wind_share_elec.fillna(0),
+                      "karbon": d.carbon_intensity_elec})
+    r.loc[d.solar_share_elec.isna() & d.wind_share_elec.isna(), "gk"] = None
+    return r.dropna(subset=["qaz", "berpa", "karbon"], how="all").round(1).reset_index(drop=True)
+
 def checks(owid, off, gap, cap):
     errs = []
     # 1) Hər ölkə üçün ən azı 20 il data
@@ -132,6 +198,12 @@ if __name__ == "__main__":
         print("YOXLAMA XƏTALARI:", *errs, sep="\n - "); sys.exit(1)
     facts = build_facts()
     import os
+    plants = build_plants(); mix = build_mix(df)
+    geo_txt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "geo.js"), encoding="utf-8").read()
+    iso_list = sorted(set(re.findall(r'"iso3":"([A-Z]{3})"', geo_txt)))
+    region = build_region(df, iso_list)
+    assert (plants.mw > 0).all() and plants.lat.between(38, 42).all() and plants.lon.between(44.5, 51).all(), "stansiya datası xətalı"
+    assert abs(mix[mix.il == 2024][["neft","qaz","su","kulek","gunes","diger"]].sum(axis=1).iloc[0] - 27.84) < 0.5, "qarışıq cəmi uyğun gəlmir"
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
     os.makedirs(out, exist_ok=True)
     bundle = {}
@@ -143,9 +215,12 @@ if __name__ == "__main__":
     save(gap, "data_bosluqu", "bosluq", OWID_URL + " + Energetika Nazirliyi")
     save(cap, "guc_hedef", "guc", "Energetika Nazirliyi")
     save(facts, "faktlar", "faktlar", "Rəsmi bəyanatlar")
+    save(plants, "stansiyalar", "stansiyalar", GPPD_URL + " + rəsmi bəyanatlar")
+    save(mix, "qarisiq_az", "qarisiq", OWID_URL)
+    save(region, "region", "region", OWID_URL)
     import datetime
     bundle["_yaradilib"] = datetime.date.today().isoformat()
     with open(os.path.join(out, "data.js"), "w", encoding="utf-8") as f:
         f.write("// pipeline.py tərəfindən avtomatik yaradılıb. Əl ilə dəyişməyin.\n")
         f.write("window.AE_DATA = " + json.dumps(bundle, ensure_ascii=False, allow_nan=False) + ";\n")
-    print("OK:", len(owid), "OWID |", len(off), "rəsmi |", len(gap), "boşluq |", len(cap), "güc |", len(facts), "fakt")
+    print("OK:", len(plants), "stansiya |", len(region), "region sətri |", len(owid), "OWID |", len(off), "rəsmi |", len(gap), "boşluq |", len(cap), "güc |", len(facts), "fakt")

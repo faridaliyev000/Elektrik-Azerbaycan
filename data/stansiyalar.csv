@@ -1,0 +1,25 @@
+ad,novu,mw,status,il,lat,lon,koordinat,menbe,qeyd
+8 Noyabr ES,istilik,1880.0,isleyir,2025.0,40.772,47.006,təxmini,https://interfax.com/newsroom/top-stories/112241/,Azərbaycan İES-in ərazisində; xəritədə azca sürüşdürülüb
+Azərbaycan İES,istilik,1800.0,isleyir,1981.0,40.78,46.9901,dəqiq (GPPD),https://interfax.com/newsroom/top-stories/112241/,GPPD 2400 MW göstərir; 7-ci və 8-ci bloklar 2025-də 8 Noyabr ES-ə birləşdirilib
+Cənub ES,istilik,780.0,isleyir,2013.0,39.8943,48.9173,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Sumqayıt ES,istilik,525.0,isleyir,2009.0,40.6036,49.6332,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Biləsuvar GES,gunes,445.0,tikilir,2026.0,39.46,48.55,təxmini,https://www.trend.az/azerbaijan/4237014.html,Plan: 2026-nın sonu
+Şəmkir SES,su,405.0,isleyir,,40.9487,46.168,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Mingəçevir SES,su,402.0,isleyir,1953.0,40.79,47.0287,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Şimal ES,istilik,400.0,isleyir,2002.0,40.4995,50.2077,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Neftçala GES,gunes,315.0,tikilir,2027.0,39.42,49.25,təxmini,https://www.trend.az/azerbaijan/4237014.html,Bankə qəsəbəsi; plan: 2027
+Azad edilmiş ərazilərdə SES-lər,su,307.0,isleyir,,39.85,46.45,təxmini,https://minenergy.gov.az/en/alternativ-ve-berpa-olunan-enerji/azerbaycanda-berpa-olunan-enerji-menbelerinden-istifade,"38 kiçik SES-in cəmi, bölgənin mərkəzində göstərilib"
+Səngəçal ES,istilik,299.0,isleyir,2008.0,40.1794,49.47,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Şəfəq GES,gunes,240.0,tikilir,2027.0,39.39,47.03,təxmini,https://minenergy.gov.az/en/alternativ-ve-berpa-olunan-enerji/azerbaycanda-berpa-olunan-enerji-menbelerinden-istifade,"Cəbrayıl rayonu, bp ilə; plan: 2027"
+Abşeron–Qaradağ KES,kulek,240.0,tikilir,,40.22,49.55,təxmini,https://interfax.com/newsroom/top-stories/116384/,Masdar layihəsi; yer təxminidir
+Xızı–Abşeron KES,kulek,240.0,isleyir,2026.0,40.72,49.4,təxmini,https://acwapower.com/en/what-we-do/projects/azerbaijan-wind-ipp/,"37 turbin, Xızı və Abşeron rayonları"
+Qaradağ GES,gunes,230.0,isleyir,2023.0,40.0,49.33,təxmini,https://report.az/en/energy/cis-s-largest-solar-power-plant-in-azerbaijan-close-to-record-output,Ələtdən 9 km şimal-qərbdə
+Bakı ES və Bakı İEM,istilik,212.0,isleyir,,40.3734,49.9192,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,"Eyni ərazidə iki stansiya: Bakı ES 105 MW, Bakı İEM 107 MW"
+Yenikənd SES,su,150.0,isleyir,2000.0,40.9193,46.2829,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Qobustan GES,gunes,100.0,isleyir,2026.0,40.53,48.93,təxmini,https://www.trend.az/azerbaijan/4237014.html,Qobustan rayonu
+Astara ES,istilik,87.0,isleyir,2006.0,38.456,48.875,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Xaçmaz ES,istilik,87.0,isleyir,2006.0,41.4635,48.806,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Şəms və Üfüq GES-ləri,gunes,50.0,tikilir,2027.0,39.44,46.92,təxmini,https://www.trend.az/azerbaijan/4237014.html,Cəbrayıl rayonu; plan: 2027
+Balaxanı tullantı yandırma zavodu,tullanti,37.0,isleyir,,40.465,49.925,təxmini,https://minenergy.gov.az/en/alternativ-ve-berpa-olunan-enerji/azerbaycanda-berpa-olunan-enerji-menbelerinden-istifade,Bərk məişət tullantıları
+Varvara SES,su,16.0,isleyir,1957.0,40.6837,47.0926,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,
+Qusar SES,su,1.0,isleyir,2012.0,41.3979,48.3308,dəqiq (GPPD),https://github.com/wri/global-power-plant-database,

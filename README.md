@@ -1,22 +1,28 @@
-# Azərbaycanın elektriki: qaz asılılığı və yaşıl keçid
+# VoltAZ: Azərbaycanın elektrik xəritəsi
 
 “Rəqəmsal transformasiya və dayanıqlı inkişaf” fənni üzrə kollokvium layihəsi (payız 2026).
 Format A: açıq data ilə alət. Sahə: Enerji və iqlim.
 
 **Sual:** Azərbaycanın elektrik enerjisi qazdan nə qədər asılıdır, bu asılılıq 2000–2026 arasında necə dəyişib,
-region və qaz ixrac edən ölkələrlə müqayisədə harada dayanırıq və beynəlxalq açıq data bu keçidi düzgün göstərirmi?
+region ölkələri ilə müqayisədə harada dayanırıq və beynəlxalq açıq data bu keçidi düzgün göstərirmi?
 
-## Alətin tərkibi
+## Sayt nə göstərir
+
+- **Stansiyalar xəritəsi:** 24 elektrik stansiyası (işləyən və tikilən), güc və mənbə növünə görə.
+- **Region xəritəsi:** 2000–2025 üzrə qaz payı, bərpa olunan pay, günəş və külək payı, karbon izi; il seçimi və animasiya.
+- **Elektrik qarışığı:** Azərbaycanda 25 ilin istehsalı mənbələrə görə.
+- **Ölkə müqayisəsi**, **üç tapıntı**, **açıq data ilə rəsmi rəqəmlərin müqayisəsi**, **2030 hədəfi simulyatoru**.
+
+## Fayllar
 
 | Fayl | Nə edir |
 |---|---|
-| `index.html` | Səhifə: qrafiklər, tapıntılar, ssenari simulyatoru, “Data nəyi göstərmir”, mənbələr |
-| `app.js` | Hesablamalar (nisbətlər, dəyişmələr, ssenari) və qrafiklərin çəkilməsi (D3.js) |
-| `runtime.js` | Data yükləmə və yenidən çəkmə üçün kiçik köməkçi |
-| `pipeline.py` | Açıq datanı yükləyir, təmizləyir, yoxlayır və `data/` qovluğunu yaradır |
-| `data/*.csv` | Hazır data cədvəlləri |
-| `data/data.js` | Saytın oxuduğu data (pipeline.py yaradır) |
-| `vendor/` | D3.js v7.9.0 (ISC lisenziyası), sayt internetsiz də işləsin deyə |
+| `index.html`, `styles.css` | Səhifə və dizayn (qaranlıq və işıqlı rejim) |
+| `app.js` | Hesablamalar, xəritələr və qrafiklər (D3.js) |
+| `pipeline.py` | Açıq datanı yükləyir, yoxlayır və `data/` qovluğunu yaradır |
+| `tools/build_geo.js` | Xəritə sərhədlərini (`data/geo.js`) hazırlayır |
+| `data/` | Hazır CSV cədvəlləri, `data.js` və `geo.js` |
+| `vendor/` | D3.js v7.9.0 (ISC), Unbounded və Onest şriftləri (SIL OFL). Sayt internetsiz də işləyir |
 
 ## Datanı yeniləmək
 
@@ -25,13 +31,16 @@ pip install pandas
 python pipeline.py
 ```
 
-Skript Our World in Data-nın son versiyasını yükləyir, yoxlamalardan keçirir və `data/` qovluğunu yeniləyir.
-Yoxlamalardan biri uğursuz olsa, fayllar yazılmır.
+Xəritə sərhədlərini yenidən yaratmaq lazım olsa: `npm install world-atlas@2 topojson-client@3 i18n-iso-countries@7 && node tools/build_geo.js`
 
 ## Mənbələr
 
-- Our World in Data, Energy dataset (Ember və Energy Institute əsasında): https://github.com/owid/energy-data
-- Azərbaycan Respublikası Energetika Nazirliyinin operativ məlumatları və bəyanatları (linklər `data/*.csv` fayllarının `menbe` sütununda və saytın “Mənbələr” bölməsindədir)
+- Our World in Data, Energy dataset (Ember, Energy Institute): https://github.com/owid/energy-data
+- WRI Global Power Plant Database: https://github.com/wri/global-power-plant-database
+- Azərbaycan Respublikası Energetika Nazirliyi və digər rəsmi bəyanatlar (linklər `data/*.csv` fayllarında və saytın “Mənbələr” bölməsində)
+- Sərhədlər: Natural Earth, world-atlas paketi vasitəsilə
+
+Yeni stansiyaların koordinatları rayon və qəsəbə səviyyəsində təxminidir.
 
 ## Müəlliflər
 
